@@ -1,0 +1,127 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UNSENT</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Georgia,serif}
+body{min-height:100vh;display:flex;justify-content:center;align-items:center;background:#2b1d16;padding:16px}
+.phone{width:350px;height:660px;border-radius:42px;position:relative;overflow:hidden;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.5);border:6px solid #f3e5cf;background:#e8d5bd}
+
+.slide{position:absolute;inset:0;padding:34px 26px;display:flex;flex-direction:column;justify-content:flex-start;align-items:center;gap:18px;background-size:cover;background-position:center;opacity:0;pointer-events:none;transform:translateX(90px) scale(.97);transition:all .65s cubic-bezier(.22,1,.36,1)}
+.slide.active{opacity:1;pointer-events:auto;transform:none}
+.slide.leaving{opacity:0;transform:translateX(-90px) scale(.97)}
+.slide.active>*{animation:rise .7s cubic-bezier(.22,1,.36,1) both}
+.slide.active>*:nth-child(2){animation-delay:.15s}
+.slide.active>*:nth-child(3){animation-delay:.25s}
+.slide.active>*:nth-child(4){animation-delay:.35s}
+@keyframes rise{from{opacity:0;transform:translateY(34px)}to{opacity:1;transform:none}}
+
+/* backgrounds */
+.s1{background-image:url('first image.jpg');color:#fff8eb}
+.s2{background-image:url('second image.jpg');color:#fff8eb;justify-content:center}
+.s3{background-image:url('third image.jpg');color:#fff8eb;justify-content:center}
+.s4{background-image:url('fourth image.jpg');color:#fff8eb}
+.s5{background-image:url('fifth image.jpg');color:#7a3250;justify-content:center}
+.s2{background-size:100% 100%}
+
+/* shadow */
+h1{font-size:52px;letter-spacing:7px;margin-top:36px;text-shadow:0 3px 18px rgba(0,0,0,.65)}
+h2{font-size:38px;text-shadow:0 3px 18px rgba(0,0,0,.65)}
+.s5 h2{text-shadow:0 2px 14px rgba(255,255,255,.9)}
+p{font-size:19px;line-height:1.55;font-style:italic;text-shadow:0 2px 14px rgba(0,0,0,.7)}
+.s5 p{text-shadow:0 2px 14px rgba(255,255,255,.95)}
+.small{font-size:15px}
+
+.glass{width:100%;background:rgba(255,248,235,.88);border-radius:24px;padding:24px 18px;font-size:19px;font-style:italic;color:#4a2f22;box-shadow:0 12px 30px rgba(0,0,0,.25)}
+.timer{font-size:46px;font-weight:bold;text-shadow:0 3px 18px rgba(0,0,0,.7)}
+
+/* Button page down, clear */
+.spacer{flex:1}
+button{border:none;background:#fff8eb;color:#5a283c;padding:16px 34px;border-radius:50px;font-size:17px;font-weight:bold;cursor:pointer;font-family:Georgia,serif;box-shadow:0 12px 30px rgba(0,0,0,.35);transition:.25s}
+button:hover{transform:scale(1.06)}
+button:active{transform:scale(.94)}
+.dark-btn{background:#3c2332;color:#fff8eb}
+.s5 button{background:#7a3250;color:#fff}
+
+.dots{position:absolute;bottom:14px;left:0;right:0;z-index:3}
+.dots span{display:inline-block;width:9px;height:9px;margin:3px;border-radius:50%;background:rgba(255,255,255,.55);transition:.4s}
+.dots span.on{background:#fff;width:26px;border-radius:20px}
+</style>
+</head>
+<body>
+<div class="phone">
+
+<section class="slide s1 active">
+<h1>UNSENT</h1>
+<p>Think before send.<br>Feel before hurt.</p>
+<div class="spacer"></div>
+<button onclick="go(1)">Start Writing</button>
+</section>
+
+<section class="slide s2">
+<h2>Write it here</h2>
+<p class="small">Nobody will see this</p>
+<div class="glass"><h2 contenteditable="true">I am so angry</h2>...</div>
+<div class="spacer"></div>
+<button onclick="go(2)">Save, Don't Send</button>
+</section>
+
+<section class="slide s3">
+<h2>Saved Safely</h2>
+<div class="timer" id="timer">24:00:00</div>
+<p>Come back after 24 hours.<br>Your anger will cool down.</p>
+<div class="spacer"></div>
+<button onclick="go(3)">After 24 Hours</button>
+</section>
+
+<section class="slide s4">
+<h2>24 Hours Later</h2>
+<p>Do you still want<br>to send this?</p>
+<div class="spacer"></div>
+<button onclick="go(4)">Make It Soft</button>
+<button class="dark-btn" onclick="go(0)">Delete It</button>
+</section>
+
+<section class="slide s5">
+<h2>Soft Message</h2>
+<div class="glass"><p contenteditable="true">can we talk</p></div>
+<p>Anger is for 10 minutes.<br>Relationship is for years.</p>
+<div class="spacer"></div>
+<button onclick="go(0)">Start Again</button>
+</section>
+
+<div class="dots" id="dots"></div>
+</div>
+
+<script>
+const slides=document.querySelectorAll('.slide');
+const dots=document.getElementById('dots');
+let current=0;
+slides.forEach(()=>dots.innerHTML+='<span></span>');
+
+function go(n){
+  if(n===current) return;
+  slides[current].classList.remove('active');
+  slides[current].classList.add('leaving');
+  setTimeout(()=>slides.forEach(s=>s.classList.remove('leaving')),650);
+  current=n;
+  slides[current].classList.add('active');
+  document.querySelectorAll('.dots span')
+    .forEach((d,i)=>d.classList.toggle('on',i===current));
+}
+document.querySelectorAll('.dots span')[0].classList.add('on');
+
+let seconds=24*60*60;
+setInterval(()=>{
+  seconds--;
+  let h=String(Math.floor(seconds/3600)).padStart(2,'0');
+  let m=String(Math.floor(seconds%3600/60)).padStart(2,'0');
+  let s=String(seconds%60).padStart(2,'0');
+  document.getElementById('timer').textContent=h+':'+m+':'+s;
+},1000);
+</script>
+</body>
+</html>
